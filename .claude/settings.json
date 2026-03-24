@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    }
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'file=\"${CLAUDE_TOOL_INPUT_FILE_PATH:-}\"; if [[ \"$file\" == *.conf ]] || [[ \"$file\" == *.meta ]]; then if grep -qE \"(sharing[[:space:]]*=[[:space:]]*(global|system)|export[[:space:]]*=[[:space:]]*(system|global))\" \"$file\" 2>/dev/null; then echo \"[PERMISSION WARNING] Prohibited scope (sharing=global/system or export=system/global) detected in $file. See .claude/rules/splunk-permissions.md\" >&2; fi; fi'",
+            "description": "Detect and warn about global/system scope in Splunk .conf files"
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'file=\"${CLAUDE_TOOL_INPUT_FILE_PATH:-}\"; if [[ \"$file\" == *.py ]]; then if grep -qiE \"(password|secret|token|api_key)[[:space:]]*=[[:space:]]*[\\x27\"][^\\x27\"]{6,}\" \"$file\" 2>/dev/null; then echo \"[SECURITY WARNING] Possible hard-coded credentials detected in $file. See .claude/rules/security.md\" >&2; fi; fi'",
+            "description": "Detect and warn about hard-coded credentials in Python files"
+          }
+        ]
+      }
+    ]
+  }
+}
